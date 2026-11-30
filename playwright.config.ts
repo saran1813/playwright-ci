@@ -36,7 +36,7 @@ export default defineConfig({
     screenshot:'on',
 
     trace: 'on',
-    headless:false,
+    headless:true,
 
     video:'on'
   },
