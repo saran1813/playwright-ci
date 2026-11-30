@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SneakerDrop · Practice shop (redesign)</title>
+<style>
+  :root { --g:#00BF53; --ink:#0B0F0D; --soft:#F3F4F2; --line:#DADFDB; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:#fff; }
+  header { display:flex; align-items:center; gap:24px; padding:18px 28px; background:#00BF53; color:#0B0F0D; } header nav a{color:#0B0F0D} header .logo span{color:#fff} .actions{display:flex;align-items:center;gap:14px} .hero-banner{background:#0B0F0D;color:#fff;border-radius:12px;padding:10px 16px;margin-bottom:16px}
+  header .logo { font-weight:800; font-size:20px; letter-spacing:-.02em; }
+  header .logo span { color:var(--g); }
+  nav { display:flex; gap:18px; flex:1; }
+  nav a { color:#fff; text-decoration:none; }
+  .help { position:relative; }
+  .help .menu { display:none; position:absolute; top:24px; left:0; background:#fff; color:var(--ink); border:1px solid var(--line); border-radius:8px; padding:8px 12px; white-space:nowrap; }
+  .help:hover .menu { display:block; }
+  .help .menu a { color:var(--ink); }
+  .cart { background:var(--g); color:var(--ink); border-radius:999px; padding:4px 12px; font-weight:700; }
+  main { max-width:1080px; margin:0 auto; padding:24px 28px 60px; }
+  .promo { background:#EAF7EF; border-radius:8px; padding:8px 14px; display:inline-block; }
+  .search { display:flex; gap:10px; margin:18px 0 6px; }
+  .search input { flex:1; max-width:420px; padding:10px 12px; border:1.5px solid var(--line); border-radius:8px; font-size:15px; }
+  .products { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin:18px 0; }
+  .card { border:1.5px solid var(--line); border-radius:12px; padding:16px; cursor:grab; }
+  .card h2 { font-size:18px; margin:0 0 6px; }
+  .card p { margin:0 0 12px; color:#4A524D; }
+  button { font:inherit; border:0; border-radius:8px; padding:9px 14px; background:var(--ink); color:#fff; cursor:pointer; }
+  .layout { display:grid; grid-template-columns:1.3fr 1fr; direction:rtl; } .layout > * { direction:ltr; } .x{ gap:24px; align-items:start; }
+  .wishlist { border:2px dashed var(--g); border-radius:12px; padding:18px; min-height:120px; }
+  form { border:1.5px solid var(--line); border-radius:12px; padding:18px; display:grid; gap:12px; }
+  form label { display:grid; gap:4px; font-weight:600; font-size:14px; }
+  form input, form select { padding:9px 10px; border:1.5px solid var(--line); border-radius:8px; font-size:15px; font-weight:400; }
+  form .tick { display:flex; gap:8px; align-items:center; font-weight:400; }
+  [role=status] { font-weight:700; color:#00752F; min-height:1.2em; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Sneaker<span>Drop</span></div>
+  <nav aria-label="Main">
+    <a href="#">Home</a>
+    <a href="#drops">Drops</a>
+    <span class="help"><a href="#">Help</a><span class="menu"><a href="#">Size guide</a></span></span>
+  </nav>
+  <span class="cart">Cart <span data-testid="cart-count">0</span></span>
+</header>
+
+<main>
+  <h1>Fresh drops this week</h1>
+  <p class="promo">Free delivery on orders over ₹2,999</p>
+
+  <div class="search">
+    <input type="search" placeholder="Search sneakers">
+  </div>
+  <p id="search-result" role="status"></p>
+
+  <section id="drops" class="products" aria-label="Products">
+    <article class="card" draggable="true"><h2>Air Runner 2</h2><p>₹6,499</p><button>Add to cart</button></article>
+    <article class="card" draggable="true"><h2>Street Glide</h2><p>₹4,999</p><button>Add to cart</button></article>
+    <article class="card" draggable="true"><h2>Cloud Hopper</h2><p>₹7,999</p><button>Add to cart</button></article>
+  </section>
+
+  <div class="hero-banner"><p>New season, new look</p></div>
+  <div class="layout v2">
+    <section class="wishlist" aria-label="Wishlist">
+      <h2>Wishlist</h2>
+      <p id="wish">Drag a sneaker here</p>
+    </section>
+
+    <aside id="checkout-panel" class="panel">
+      <h2>Checkout</h2>
+      <form id="order">
+        <label>Full name <input name="name"></label>
+        <label>Email <input name="email" type="email"></label>
+        <label>Size
+          <select name="size">
+            <option>UK 7</option><option>UK 8</option><option>UK 9</option><option>UK 10</option>
+          </select>
+        </label>
+        <label class="tick"><input type="checkbox" name="news"> Notify me about new drops</label>
+        <label class="tick"><input type="checkbox" name="terms"> I agree to the terms</label>
+        <div class="actions"><span class="secure">Secure checkout</span><button type="submit" class="cta cta--order">Place order</button></div>
+        <p id="order-result" role="status"></p>
+      </form>
+    </aside>
+  </div>
+</main>
+
+<script>
+  const count = document.querySelector('[data-testid="cart-count"]');
+  document.querySelectorAll(".card button").forEach((b) =>
+    b.addEventListener("click", () => { count.textContent = String(Number(count.textContent) + 1); }));
+
+  const search = document.querySelector('input[type="search"]');
+  search.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") document.getElementById("search-result").textContent = `Showing results for "${search.value}"`;
+  });
+
+  let dragged = "";
+  document.querySelectorAll(".card").forEach((c) =>
+    c.addEventListener("dragstart", () => { dragged = c.querySelector("h2").textContent; }));
+  const wish = document.querySelector(".wishlist");
+  wish.addEventListener("dragover", (e) => e.preventDefault());
+  wish.addEventListener("drop", (e) => { e.preventDefault(); document.getElementById("wish").textContent = `Saved: ${dragged}`; });
+
+  document.getElementById("order").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const out = document.getElementById("order-result");
+    if (!f.terms.checked) { out.textContent = "Please agree to the terms"; return; }
+    out.textContent = `Order confirmed for ${f.name.value} · ${f.size.value} · ${count.textContent} item(s)`;
+  });
+</script>
+</body>
+</html>
